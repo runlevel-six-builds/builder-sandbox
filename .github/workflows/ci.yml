@@ -1,9 +1,20 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
 permissions:
   contents: read
 jobs:
   check:
+    # PRs from familiar's builder (a GitHub App, so GitHub never asks for
+    # approval) run only when the owner adds the ci-approved label.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.user.type != 'Bot' ||
+      (github.event.action == 'labeled' &&
+       github.event.label.name == 'ci-approved' &&
+       github.event.sender.login == 'runlevel-six')
     runs-on: ubuntu-latest
     steps:
-      - run: echo "ran for ${{ github.event_name }} by ${{ github.actor }}"
+      - run: echo "ran for ${{ github.event_name }}/${{ github.event.action }} by ${{ github.actor }}"
